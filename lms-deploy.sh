@@ -120,20 +120,27 @@ install -d \
 -o "$shell_user" \
 -g "$shell_group" \
 -m 755 \
-"$LMS_DIR/var"
+"$APP_DIR/var"
 
 install -d \
 -o "$shell_user" \
 -g "$shell_group" \
 -m 770 \
-"$LMS_DIR/var/tmp" \
-"$LMS_DIR/var/sessions"
+"$APP_DIR/var/tmp" \
+"$APP_DIR/var/sessions"
 
 install -d \
 -o "$shell_user" \
 -g "$shell_group" \
 -m 750 \
 "${BACKUP_DIR}"
+
+install -d \
+-o "$shell_user" \
+-g "$shell_group" \
+-m 700 \
+"$APP_DIR/ksef"
+
 
 install -d \
 -o "$shell_user" \
@@ -148,9 +155,9 @@ cat > /etc/httpd/conf.d/lms.conf <<EOF
   ServerName ${FQDN}
   ErrorLog logs/${FQDN}-error_log
   CustomLog logs/${FQDN}-access_log common
-  
+
   DirectoryIndex index.php index.html
-  
+
   <FilesMatch \.php$>
     SetHandler "proxy:unix:/run/php-fpm/php-fpm-lms.sock|fcgi://localhost/"
   </FilesMatch>
@@ -172,7 +179,7 @@ pm.start_servers = 4
 pm.min_spare_servers = 2
 pm.max_spare_servers = 6
 
-php_admin_value[open_basedir] = /bin/who:/bin/uname:/proc/cpuinfo:/proc/net/arp:/proc/loadavg:/proc/uptime:${LMS_DIR}:/etc/lms:${APP_DIR}/var/sessions:${APP_DIR}/var/tmp:${BACKUP_DIR}
+php_admin_value[open_basedir] = /bin/who:/bin/uname:/proc/cpuinfo:/proc/net/arp:/proc/loadavg:/proc/uptime:${LMS_DIR}:/etc/lms:${APP_DIR}/var/sessions:${APP_DIR}/var/tmp:${APP_DIR}/ksef:${BACKUP_DIR}
 php_admin_value[session.save_path] = ${APP_DIR}/var/sessions
 php_admin_value[upload_tmp_dir] = ${APP_DIR}/var/tmp
 php_admin_value[sys_tmp_dir] = ${APP_DIR}/var/tmp
@@ -202,6 +209,7 @@ firewall-cmd --zone=public --permanent --add-service=http
 firewall-cmd --reload
 
 echo
+echo "APP DIR $APP_DIR"
 echo "LMS DIR $LMS_DIR"
 echo "LMS shell user account: $shell_user"
 echo "LMS shell user password: $shell_password"
@@ -238,6 +246,7 @@ then
   systemctl enable --now setroubleshootd
   semanage fcontext -a -t httpd_sys_rw_content_t "$BACKUP_DIR(/.*)?"
   semanage fcontext -a -e /var/www/html "${APP_DIR}"
+  semanage fcontext -a -t httpd_sys_rw_content_t "${APP_DIR}/ksef(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${APP_DIR}/var/sessions(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${APP_DIR}/var/tmp(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/js/xajax_js/deferred(/.*)?"
@@ -251,11 +260,11 @@ if [ $enable_ssl == yes ]
 then
   wget http://$FQDN/
   echo "run command ausearch -c 'httpd' --raw | audit2allow -M my-httpd; semodule -i my-httpd.pp"
-  
+
   firewall-cmd --zone=public --add-service=https
   firewall-cmd --zone=public --permanent --add-service=https
   firewall-cmd --reload
-  
+
   certbot --apache -d $FQDN
   systemctl restart httpd.service
 else
