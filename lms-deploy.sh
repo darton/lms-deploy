@@ -74,7 +74,7 @@ dnf install certbot python3-certbot-apache -y
 
 #PHP
 dnf module reset php -y
-dnf module enable php:8.3 -y
+dnf module enable php:8.4 -y
 dnf distro-sync -y
 dnf install -y php php-cli php-common php-fpm \
 php-mysqlnd php-gd php-xml php-soap \
