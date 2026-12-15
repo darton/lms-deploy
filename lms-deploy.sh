@@ -252,6 +252,7 @@ then
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/js/xajax_js/deferred(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/documents(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/templates_c(/.*)?"
+  semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/cache(/.*)?"
   
   restorecon -R "${APP_DIR}"
   restorecon -R "$BACKUP_DIR"
