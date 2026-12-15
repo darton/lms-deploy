@@ -250,6 +250,9 @@ then
   semanage fcontext -a -t httpd_sys_rw_content_t "${APP_DIR}/var/sessions(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${APP_DIR}/var/tmp(/.*)?"
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/js/xajax_js/deferred(/.*)?"
+  semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/documents(/.*)?"
+  semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/templates_c(/.*)?"
+  
   restorecon -R "${APP_DIR}"
   restorecon -R "$BACKUP_DIR"
   setsebool -P httpd_can_network_connect on
