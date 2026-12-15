@@ -241,8 +241,7 @@ systemctl start lmsd.service
 
 selinux_status=$(getenforce)
 
-if [[ $selinux_status == Enforcing ]]
-then
+if selinuxenabled; then
   systemctl enable --now setroubleshootd
   semanage fcontext -a -t httpd_sys_rw_content_t "$BACKUP_DIR(/.*)?"
   semanage fcontext -a -e /var/www/html "${APP_DIR}"
