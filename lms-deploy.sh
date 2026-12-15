@@ -252,6 +252,7 @@ then
   semanage fcontext -a -t httpd_sys_rw_content_t "${LMS_DIR}/js/xajax_js/deferred(/.*)?"
   restorecon -R "${APP_DIR}"
   restorecon -R "$BACKUP_DIR"
+  setsebool -P httpd_can_network_connect on
 fi
 
 systemctl start httpd && systemctl enable httpd
